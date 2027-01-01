@@ -6,16 +6,17 @@
 \usage{
 read_sigspec(
   filename = NULL,
-  type = c("pwspec", "residuals", "frequencies", "mstrack")
+  type = c("frequencies", "pwspec", "residuals", "mstracks")
 )
 }
 \arguments{
 \item{filename}{String, scalar. Input SigSpec oscillation file (.dat)}
 
-\item{type}{String. Type of file to be read: "pwspc", for
+\item{type}{String. Type of file to be read: "pwspec", for
 \code{s000000.dat},\code{resspec.dat}, and \code{s00000i.dat} files;  "residuals", for
-\code{residuals.dat} and \code{t00000i.dat} files; or "frequencies" (default), for
-\code{result.dat} and \code{r00000i.dat} files.}
+\code{residuals.dat} and \code{t00000i.dat} files; "frequencies" (default), for
+\code{result.dat} and \code{r00000i.dat} files; or "mstracks", for \code{m00000i.dat} files.
+Lines before the data, if any, are skipped.}
 }
 \value{
 A column-named dataframe containing the following data. Depending on
@@ -100,8 +101,6 @@ All the details can be found in the SigSpec website and its online manual at
 \href{https://cuikaiming.com/SigSpec-backup/}{SigSpec online}
 }
 \examples{
-myfreqs <- read_sigspec('/myhome/results.dat')
-
 \dontrun{
   read_sigspec('/myhome/results.dat')
 }

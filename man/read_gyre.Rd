@@ -14,11 +14,12 @@ read_gyre(filename = NULL, header = FALSE)
 \value{
 A column-named dataframe containing the following data
 l: the mode degree
-npg: the mode radial node
+npg: the mode radial order (n_p - n_g)
 np: number of nodes as P mode
-ng: onumber of nodes as G mode
+ng: number of nodes as G mode
 sig: frequency in microHz
 sigi: imaginary part of the frequency
+n: the same as npg, the name used by \code{\link{l_sep}}
 }
 \description{
 \code{read_gyre} reads GYRE oscillation files
@@ -28,13 +29,10 @@ This function takes one argument, the GYRE file (.txt) to be read with full
 path. It stores the result in an R dataframe.
 }
 \examples{
-myfreqs <- read_gyre('/myhome/gyrefile.txt')
-
-\dontrun{
-  read_gyre('/myhome/gyrefile.txt')
-}
+sun <- read_gyre(system.file("extdata", "gyre_sun.txt", package = "tostada"))
+l_sep(sun, L = 0)
 }
 \seealso{
-\code{\link{read_gyre}}, \code{\link{read_losc}}, and
-\code{\link{read_gyre}}
+\code{\link{read_adipls}}, \code{\link{read_losc}}, and
+\code{\link{read_graco}}
 }

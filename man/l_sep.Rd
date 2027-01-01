@@ -33,14 +33,14 @@ of spacings for the indicated L.}
 }
 \value{
 Large separation calculated from frequencies for the chosen L value.
-If L is not provided then l_sep returns the median value from all the Dnu(L)
+If L is not provided then l_sep returns the mean of the medians of all the Dnu(L)
 When n range is not specified, l_sep uses tostada::n_range function to
 obtain the minimum and maximum n (common to all L values). Otherwise the
 Dnu value is calculated within the range (n_min, n_max).
 When vector = T l_sep gives a vector with
 \itemize{
-\item If no L specified: \link{Dnu(L=0), Dnu(L=1), ...(Dnu(L=Lmax)}
-\item If L specified: \link{dnu_n2-n1, dnu_n3-n2, dnu_n4-n3,...dnu_n-(n-1)}
+\item If no L specified: Dnu(L=0), Dnu(L=1), ...(Dnu(L=Lmax)
+\item If L specified: dnu_n2-n1, dnu_n3-n2, dnu_n4-n3,...dnu_n-(n-1)
 }
 }
 \description{
@@ -52,21 +52,23 @@ spectra read from read_graco, read_adipls, read_gyre, or read_losc, and
 calculates the large spacing defined as the vector
 dnu = nu_b - nu_a
 where
-nu_b = nu_{n,l}; nu_a = nu_{n-1,l}
+nu_b = nu(n,l); nu_a = nu(n-1,l)
 Single value result is calculated as
 l_sep = median(dnu)
 When all L are considered then
 l_sep = mean(median(dnu,L=0), median(dnu,L=1), ...)
+
+The modes do not need to be sorted, and only consecutive radial orders count:
+a missing mode does not produce a double spacing. In models with rotation (column m) only
+the modes with m = 0 are used.
 }
 \examples{
-\dontrun{
-   my_ls <- l_sep(df_oscillations, L=0, n_inf = 2, n_sup =10) # This
-   #calculates the median of the ls for radial modes
-   }
-\dontrun{
-  my_ls <- l_sep(df_oscillations, L=0, vector = T) # This
-   #calculates the ls for radial modes, and gives a vector with values.
-  }
+model <- read_filou(system.file("extdata", "filou_rotating.frq",
+                                package = "tostada"))
+# median of the large separations of the radial modes
+l_sep(model, L = 0, n_inf = 2, n_sup = 10)
+# all of them
+l_sep(model, L = 0, vector = TRUE)
 
 }
 \seealso{

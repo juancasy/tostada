@@ -7,9 +7,9 @@
 read_corot(corotfits, hdu = 1)
 }
 \arguments{
-\item{hdu}{Numeric, scalar. Data block: 1 (default) or 2,3 (additional data)}
+\item{corotfits}{String, scalar. Input CoRoT FITS  file (.FITS)}
 
-\item{filename}{String, scalar. Input CoRoT FITS  file (.FITS)}
+\item{hdu}{Numeric, scalar. Data block: 1 (default) or 2,3 (additional data)}
 }
 \value{
 A column-named dataframe containing the lightcurve and related data
@@ -38,8 +38,7 @@ hdu parameter.
 
 Details about the content of each file are given below. All the information
 has been extracted from the publication
-\link{CoRoT Legacy Book}(https://www.edp-open.org/books/edp-open-books/320-the-
-corot-legacy-book)
+\href{https://www.edp-open.org/books/edp-open-books/320-the-corot-legacy-book}{CoRoT Legacy Book}
 \subsection{AN2_STAR (hdu=1)}{
 \itemize{
 \item DATETT: (double) date of measurement in Terrestrial Time; terrestrial
@@ -110,11 +109,9 @@ e- per 32s
 }
 }
 \examples{
-myLC_exo <- readobs_corot('/myhome/EN2_STAR_CHR_corotid_tini-tfin.fits')
-myLC_sis <- readobs_corot('/myhome/AN2_STAR_corotid_tini-tfin.fits')
-
 \dontrun{
-  readobs_corot('/myhome/EN2_STAR_CHR_corotid_tini-tfin.fits')
+  myLC_exo <- read_corot('/myhome/EN2_STAR_CHR_corotid_tini-tfin.fits')
+  myLC_sis <- read_corot('/myhome/AN2_STAR_corotid_tini-tfin.fits')
 }
 
 }

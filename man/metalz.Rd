@@ -12,16 +12,16 @@ metalz(metallicity, z = FALSE, ypr = NULL, dydz = NULL, szx = NULL, prec = 8)
 \item{z}{Logic, scalar. If TRUE then metallicity is provided as Z (default F).}
 
 \item{ypr}{Numeric, scalar. Primordial Helium. If not provided,
-default is 0.26627.}
+default is 0.235.}
 
 \item{dydz}{Numeric, scalar. Dy/Dz value. IF not provided,
 default is 2.2}
 
-\item{szx}{Numeric, scalar. Solar Z/H value. IF not provided,
+\item{szx}{Numeric, scalar. Solar Z/X value. IF not provided,
 default is  0.0245}
 
 \item{prec}{Numeric, scalar. Required output precision (default input
-precision). It indicates the number of decimals in output.}
+precision). It indicates the number of significant digits in output.}
 }
 \value{
 A numeric vector containing c(X, Y, Z, Fe/H).  If Fe/H is provided
@@ -37,11 +37,8 @@ as Fe/H or as Z. Avoid to modify default values for primordial helium or
 variation of Y or X with Z (see details in parameter description).
 }
 \examples{
-metalz(feh = 0.0)
-metalz(z = 0.02)
-metalz(feh = 0.0, ypr = 0.26, prec = 4)
+metalz(0)
+metalz(0.02, z = TRUE)
+metalz(0, ypr = 0.26, prec = 4)
 
-\dontrun{
-metalz(feh = 0.25, z=0.02)
-}
 }

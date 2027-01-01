@@ -25,36 +25,36 @@
 #'
 #' \tabular{ll}{
 #'    \code{rmass} \tab  mass, cgs \cr
-#'    \code{R} \tab  radius, cgs \cr
-#'    \code{rphot} \tab  photometric radius, cgs \cr
-#'    \code{rlum} \tab luminosity, cgs, log10  \cr
-#'    \code{al} \tab convective alpha (dimensionless) \cr
+#'    \code{R} \tab  radius of the outermost shell, cgs, natural logarithm \cr
+#'    \code{rfotom} \tab  photometric radius, cgs \cr
+#'    \code{rlum} \tab luminosity in solar units, log10  \cr
+#'    \code{alpha} \tab convective alpha (dimensionless) \cr
 #'    \code{age} \tab age, Myr \cr
 #'    \code{rotini} \tab initial angular rotation (in rad/s) \cr
 #'    \code{rlogg} \tab surface gravity, cgs, log10 \cr
-#'    \code{teff} \tab effective temperature (temp(r=rphot)), K \cr
+#'    \code{teff} \tab effective temperature (temp(r=rfotom)), K, log10 \cr
 #'    \code{nshell} \tab number of shells of the model (radial)
 #'  }
 #'
 #' @section Structure variables:
 #'
 #' \tabular{ll}{
-#'    \code{r} \tab  radius profile, cgs, log \cr
-#'    \code{q} \tab  mass profile, cgs, log \cr
+#'    \code{r} \tab  radius profile, cgs, natural logarithm \cr
+#'    \code{q} \tab  mass profile, cgs, natural logarithm \cr
 #'    \code{temp} \tab temperature profile, K  \cr
-#'    \code{p} \tab pressure profile, cgs \cr
-#'    \code{rho} \tab density profile rho, cgs \cr
+#'    \code{p} \tab pressure profile, cgs, natural logarithm \cr
+#'    \code{rho} \tab density profile rho, cgs, natural logarithm \cr
 #'    \code{gamma} \tab gamma1 parameter, cgs \cr
 #'    \code{aast} \tab A constant (BV) \cr
 #'    \code{rr} \tab radius normalized to total radius \cr
-#'    \code{c1} \tab solar dynamical time \cr
+#'    \code{c1} \tab (r/R)^3 / (m/M) (dimensionless) \cr
 #'    \code{cs2} \tab sound speed squared, cgs \cr
-#'    \code{vg} \tab solar dynamical time \cr
+#'    \code{vg} \tab G m / (r cs2) (dimensionless) \cr
 #'    \code{rot} \tab rotation profile, rad/s \cr
 #'
 #'  }
 #'
-#' @param file ASCII file with a stellar structure compliant with stellar
+#' @param strFile ASCII file with a stellar structure compliant with stellar
 #' oscillations computation with extension .osc or .OSC.
 #' @return A dataframe with the stellar structure, in which global parameters
 #' -common values for the star - are saved as attributes, and variables -
@@ -64,20 +64,11 @@
 #'
 #'
 #' @examples
-#' mystruc <- read_cestam("/my/path/file.osc")
-#'
-#' @examples
-#' mystruc_from_web <- read_cestam("http://my-path-to-file/myoscfile.osc")
-#'
 #' \dontrun{
 #'   mystruc <- read_cestam("/my/path/file.osc")
+#'   mystruc_from_web <- read_cestam("http://my-path-to-file/myoscfile.osc")
 #' }
-#' @seealso \code{\link{read_gong}}
-#'
-#'
-
-
-
+#' @export
 read_cestam <- function(strFile){
 
   # Routine to read blocks of several lines in .osc files and save them to a vec
@@ -89,7 +80,7 @@ read_cestam <- function(strFile){
       s <- sub("^\\s+", "", i)
       # separate the  - that sometimes join different numbers
       v <- as.numeric(unlist(strsplit(
-          gsub("([0-9])-([0-9])", "\\1 -\\2", s), " "
+          gsub("([0-9])-([0-9])", "\\1 -\\2", s), "[[:space:]]+"
         )))
       dat <- append(dat, v)
     }
@@ -97,10 +88,8 @@ read_cestam <- function(strFile){
   }
 
   # Open file for sequential read
-  ifelse ((grepl("http://", strFile) | grepl("https://", strFile)),
-          cfile <- file(description = strFile, open = "r"),
-          cfile <- file(description = strFile, open = "r"))
-
+  cfile <- file(description = strFile, open = "r")
+  on.exit(close(cfile))
 
   # Header (first 6 lines)
   headerlines <- readLines(con = cfile, n = 6)
@@ -194,7 +183,7 @@ read_cestam <- function(strFile){
   e$rho <- log(e$rho)
 
   # Complete data of the model
-  rel_t_r <- splinefun(exp(e$r),e$temp)
+  rel_t_r <- stats::splinefun(exp(e$r),e$temp)
   teff <- rel_t_r(attributes(e)$rfotom)
   teff <- log10(teff)
   e$rr <- exp(e$r)/attributes(e)$rfotom
@@ -215,11 +204,5 @@ read_cestam <- function(strFile){
   attr(e, "nshell") <- m + 1
 
 
-  # end
-  close(cfile)
   return(e)
-
-
 }
-
-

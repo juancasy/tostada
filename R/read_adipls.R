@@ -11,7 +11,6 @@
 #' @return A column-named dataframe containing the following data
 #'         l: the mode degree
 #'         n: the mode radial node
-#'         w2: squared oscillation frequency normalized to GMR
 #'         sig: oscillation frequency in microHz
 #'         E: energy of the mode
 #'         NP: number of nodes as P mode
@@ -20,22 +19,18 @@
 #'
 #'
 #' @examples
-#' myfreqs <- read_adipls('/myhome/gracofile.dat')
-#'
-#' \dontrun{
-#'   read_graco('/myhome/gracofile.dat')
-#' }
+#' model <- read_adipls(system.file("extdata", "adipls.fobs", package = "tostada"))
+#' l_sep(model, L = 0)
 #' @seealso \code{\link{read_graco}}, \code{\link{read_losc}}, and
 #'     \code{\link{read_gyre}}
-
-
+#' @export
 read_adipls <- function(filename = NULL,
                         header = FALSE) {
   # Reading the data
   if (header) {
     no_skip <- 7
     header <- scan(filename, what = character(), nlines = 2, quiet = T)
-    data = read.csv(
+    data = utils::read.csv(
       filename,
       header = FALSE,
       sep = "",
@@ -48,7 +43,7 @@ read_adipls <- function(filename = NULL,
   }
   else {
     no_skip <- 7
-    data = read.csv(
+    data = utils::read.csv(
       filename,
       header = FALSE,
       sep = "",

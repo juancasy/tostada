@@ -30,8 +30,6 @@ This function takes one argument, the GraCo file (.dat) to be read with full
 path. It stores the result in an R dataframe.
 }
 \examples{
-myfreqs <- read_graco('/myhome/gracofile.dat')
-
 \dontrun{
   read_graco('/myhome/gracofile.dat')
 }

@@ -13,12 +13,13 @@ read_filou(filename = NULL)
 A column-named dataframe containing the following data
 l: (integer) mode degree
 n: (integer) mode radial node
-w2: (double float) squared oscillation frequency normalized to GMR
+m: (integer) azimuthal order
 sig: (double float) oscillation frequency in microHz
 fc: (integer) Id of the mode with which is coupled
 No: Mode Id
 pc: (double float) coupling coefficient
-I: (double float) mode inertia
+I0: (double float) mode inertia
+amp: amplitude, always 1
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{    All data included in file header is stored as attributes. To see all
     attributes use:
@@ -31,15 +32,14 @@ I: (double float) mode inertia
 \code{read_filou} reads FILOU oscillation files
 }
 \details{
-This function takes one argument, the GraCo file (.dat) to be read with full
+This function takes one argument, the FILOU file (.frq) to be read with full
 path. It stores the result in an R dataframe.
 }
 \examples{
-myfreqs <- read_filou('/myhome/filoufile.frq')
-
-\dontrun{
-  read_filou('/myhome/filoufile.frq')
-}
+model <- read_filou(system.file("extdata", "filou_rotating.frq",
+                                package = "tostada"))
+head(model)
+attr(model, "mass")
 
 }
 \seealso{

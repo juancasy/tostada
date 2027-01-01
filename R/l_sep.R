@@ -7,11 +7,15 @@
 #' calculates the large spacing defined as the vector
 #'    dnu = nu_b - nu_a
 #' where
-#'    nu_b = nu_{n,l}; nu_a = nu_{n-1,l}
+#'    nu_b = nu(n,l); nu_a = nu(n-1,l)
 #' Single value result is calculated as
 #'    l_sep = median(dnu)
 #' When all L are considered then
 #'    l_sep = mean(median(dnu,L=0), median(dnu,L=1), ...)
+#'
+#' The modes do not need to be sorted, and only consecutive radial orders count:
+#' a missing mode does not produce a double spacing. In models with rotation (column m) only
+#' the modes with m = 0 are used.
 #'
 #'
 #' @param model.df DataFrame
@@ -26,24 +30,22 @@
 #' @param vector Logical. Indicates whether user want a single value or the list
 #' of spacings for the indicated L.
 #' @return Large separation calculated from frequencies for the chosen L value.
-#' If L is not provided then l_sep returns the median value from all the Dnu(L)
+#' If L is not provided then l_sep returns the mean of the medians of all the Dnu(L)
 #' When n range is not specified, l_sep uses tostada::n_range function to
 #' obtain the minimum and maximum n (common to all L values). Otherwise the
 #' Dnu value is calculated within the range (n_min, n_max).
 #' When vector = T l_sep gives a vector with
-#'  - If no L specified: [Dnu(L=0), Dnu(L=1), ...(Dnu(L=Lmax)]
-#'  - If L specified: [dnu_n2-n1, dnu_n3-n2, dnu_n4-n3,...dnu_n-(n-1)]
+#'  - If no L specified: Dnu(L=0), Dnu(L=1), ...(Dnu(L=Lmax)
+#'  - If L specified: dnu_n2-n1, dnu_n3-n2, dnu_n4-n3,...dnu_n-(n-1)
 #'
 #'
 #' @examples
-#' \dontrun{
-#'    my_ls <- l_sep(df_oscillations, L=0, n_inf = 2, n_sup =10) # This
-#'    #calculates the median of the ls for radial modes
-#'    }
-#' \dontrun{
-#'   my_ls <- l_sep(df_oscillations, L=0, vector = T) # This
-#'    #calculates the ls for radial modes, and gives a vector with values.
-#'   }
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' # median of the large separations of the radial modes
+#' l_sep(model, L = 0, n_inf = 2, n_sup = 10)
+#' # all of them
+#' l_sep(model, L = 0, vector = TRUE)
 #'
 #' @seealso \code{\link{s_sep}}
 #'
@@ -56,61 +58,48 @@ l_sep <- function(model.df,
                   n_sup = NULL,
                   vector = FALSE
                   ) {
+  if (!all(c("n", "l", "sig") %in% names(model.df))) {
+    stop("The model must contain the columns 'n', 'l' and 'sig'")
+  }
   l_values <- unique(model.df$l)            # get all L values present in model
-  nrange <- tostada::n_range(model.df)      # get all n common range for all L
-  with_m <- ("m" %in% colnames(model.df))   # detect if model has m values
+  nrange <- n_range(model.df)               # get all n common range for all L
 
   # If nrange is not furnished then we use common nrange for all L
-  ifelse(is.null(n_inf), ninf <- nrange[1], ninf <- n_inf)
-  ifelse(is.null(n_sup), nsup <- nrange[2], nsup <- n_sup)
-  if (!is.null(Lmax))  l_values <- l_values[which(l_values <= Lmax)]
+  ninf <- if (is.null(n_inf)) nrange[1] else n_inf
+  nsup <- if (is.null(n_sup)) nrange[2] else n_sup
+  if (!is.null(Lmax)) l_values <- l_values[l_values <= Lmax]
 
+  if (is.null(L)) {
+    dnu_list <- sapply(l_values, function(x) {
+      stats::median(mode_spacings(model.df, x, ninf, nsup))
+    })
+    dnu_value <- mean(dnu_list)
+  } else {
+    if (!L %in% l_values) stop("There are no modes with l = ", L)
+    dnu_list <- mode_spacings(model.df, L, ninf, nsup)
+    dnu_value <- stats::median(dnu_list)
+  }
 
-  # Case of no m values in model, LS is computed assuming m(L<>0) = 0
-  ifelse(with_m,
-         {
-           if (is.null(L)) {
-             dnu_list <- sapply(l_values, function(x){
-               median(
-                 diff(
-                   model.df$sig[model.df$l == x &
-                                  model.df$n >= ninf &
-                                  model.df$n <= nsup &
-                                  model.df$m == 0]))
-             })
-             dnu_value <- mean(dnu_list)
-           } else{
-             nu_list <- model.df$sig[model.df$l == L &
-                                       model.df$n >= ninf &
-                                       model.df$n <= nsup &
-                                       model.df$m == 0]
-             dnu_list <- diff(nu_list)
-             dnu_value <- median(dnu_list)
-           }
-         },
-         {
-           if (is.null(L)) {
-             dnu_list <- sapply(l_values, function(x){
-               median(
-                 diff(
-                   model.df$sig[model.df$l == x &
-                                  model.df$n >= ninf &
-                                  model.df$n <= nsup]))
-             })
-             dnu_value <- median(dnu_list)
-           } else{
-             nu_list <- model.df$sig[model.df$l == L &
-                                       model.df$n >= ninf &
-                                       model.df$n <= nsup]
-             dnu_list <- diff(nu_list)
-             dnu_value <- median(dnu_list)
-           }
-         }
-  )
-# return result as a vector or as single value
-  ifelse(vector,
-         return(dnu_list),
-         return(dnu_value)
-         )
+  # return result as a vector or as single value
+  if (vector) dnu_list else dnu_value
 }
 
+# Modes of degree L, sorted by n. In rotating models, only m = 0
+central_modes <- function(model.df, L) {
+  keep <- model.df$l == L
+  if ("m" %in% names(model.df)) keep <- keep & model.df$m == 0
+  modes <- model.df[which(keep), c("n", "sig")]
+  modes <- modes[order(modes$n), ]
+  if (anyDuplicated(modes$n)) {
+    warning("Several modes with l = ", L, " share the same n", call. = FALSE)
+  }
+  modes
+}
+
+# Differences between modes of consecutive n. A missing mode leaves no spacing,
+# instead of a spacing twice as large
+mode_spacings <- function(model.df, L, ninf, nsup) {
+  modes <- central_modes(model.df, L)
+  modes <- modes[modes$n >= ninf & modes$n <= nsup, ]
+  diff(modes$sig)[diff(modes$n) == 1]
+}

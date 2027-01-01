@@ -16,7 +16,7 @@ from which the n vector is monotonic (i.e. diff(n)=1).}
 It returns a vector with c(l_min, l_max, n_min, n_max)
 }
 \description{
-\code{l_range} determines the common L range for all the
+\code{nl_range} determines the common L range for all the
 oscillation spectrum as
 nl_range = (n_min, n_max) & (L_min, L_max)
 }
@@ -25,11 +25,9 @@ This function takes one argument, a dataframe with the synthetic oscillation
 spectra read from read_graco, read_adipls, read_gyre, or read_losc.
 }
 \examples{
-range <- nl_range(df_oscillations)
-
-\dontrun{
-  nl_range(df_oscillations)
-}
+model <- read_filou(system.file("extdata", "filou_rotating.frq",
+                                package = "tostada"))
+nl_range(model)
 }
 \seealso{
 \code{\link{n_range}}, \code{\link{l_range}}

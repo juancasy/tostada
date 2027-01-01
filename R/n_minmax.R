@@ -14,17 +14,11 @@
 #'
 #'
 #' @examples
-#' n_max <- n_minmax(df_oscillations)
-#'
-#' \dontrun{
-#'   n_minmax(df_olscillations)
-#' }
-
-
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' n_minmax(model)
+#' @export
 n_minmax <- function(model.df) {
   L <- unique(model.df$l)
-  nmax <-sapply(L, function(x)
-    max(model.df$n[which(model.df$l == x)])
-    )
-  min_nmax <- min(nmax)
+  min(sapply(L, function(x) max(model.df$n[which(model.df$l == x)])))
 }

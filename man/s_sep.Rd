@@ -9,10 +9,12 @@ s_sep(model.df, L)
 \arguments{
 \item{model.df}{DataFrame}
 
-\item{L}{Scalar. Lowest degree for which the large separation is calculated}
+\item{L}{Scalar. Lowest degree for which the small separation is calculated}
 }
 \value{
-A vector containing the large separation for the given L
+A vector containing the small separation for the given L, sorted by
+radial order. Modes are paired by their n. Modes without a partner are left
+out. In models with rotation (column m) only the modes with m = 0 are used.
 }
 \description{
 \code{s_sep} calculates the small frequency separation
@@ -26,18 +28,15 @@ calculates the small spacing defined as
 }\if{html}{\out{</div>}}
 
 where
-nu_b = nu_{n,l}; nu_a = nu_{n-1,l+2}
+nu_b = nu(n,l); nu_a = nu(n-1,l+2)
 
 Note that the provided L is the lowest, so the dataframe must contain the
 frequencies corresponding to L+2 modes.
 }
 \examples{
-\dontrun{
- my_ss <- l_sep(df_oscillations, 0) #This calculates the ls for radial modes
-}
-\dontrun{
-  s_sep(df_olscillations, 0)
-}
+model <- read_filou(system.file("extdata", "filou_rotating.frq",
+                                package = "tostada"))
+s_sep(model, 0)
 
 }
 \seealso{

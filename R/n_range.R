@@ -18,20 +18,11 @@
 #'
 #'
 #' @examples
-#' range <- n_nrange(df_oscillations)
-#'
-#' \dontrun{
-#'   n_range(df_olscillations)
-#' }
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' n_range(model)
 #' @seealso \code{\link{n_maxmin}}, \code{\link{n_minmax}}
-
+#' @export
 n_range <- function(model.df, mono = F) {
-
-  n_high <- n_minmax(model.df)
-  ifelse(mono,
-         n_low <- n_maxmin(model.df, mono = T),
-         n_low <- n_maxmin(model.df)
-  )
-
-  nrange <- c(n_low, n_high)
+  c(n_maxmin(model.df, mono = mono), n_minmax(model.df))
 }

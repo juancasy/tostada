@@ -1,25 +1,29 @@
 Package: tostada
 Type: Package
 Title: TOolkit for Stellar Asteroseismic Data Analysis
-Version: 0.0.0.9014
+Version: 0.0.0.9015
 Authors@R: 
-    person("Juan Carlos", "Suárez", , "juancasy@gmail.comt", role = c("aut", "cre"),
+    person("Juan Carlos", "Suárez", , "juancasy@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0003-3649-8384"))
-Description: Set of useful functions for handling asteroseismic data
+Description: Set of useful functions for handling asteroseismic data, such as
+    reading the output of pulsation codes and computing frequency separations.
 License: GPL (>= 3)
 Depends: 
     R (>= 2.10)
 Suggests: 
     knitr,
-    rmarkdown
+    rmarkdown,
+    testthat (>= 3.0.0)
 VignetteBuilder: 
     knitr
+Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.1
 URL: https://github.com/juancasy/tostada, https://juancasy.github.io/tostada/
 BugReports: https://github.com/juancasy/tostada/issues
 Imports: 
-    dplyr,
-    FITSio
+    FITSio,
+    stats,
+    utils
+Config/roxygen2/version: 8.1.2

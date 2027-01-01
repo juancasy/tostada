@@ -21,9 +21,7 @@ This function takes one argument, a dataframe with the synthetic oscillation
 spectra read from read_graco, read_adipls, read_gyre, or read_losc.
 }
 \examples{
-n_max <- n_minmax(df_oscillations)
-
-\dontrun{
-  n_minmax(df_olscillations)
-}
+model <- read_filou(system.file("extdata", "filou_rotating.frq",
+                                package = "tostada"))
+n_minmax(model)
 }

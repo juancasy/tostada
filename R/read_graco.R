@@ -21,50 +21,34 @@
 #'
 #'
 #' @examples
-#' myfreqs <- read_graco('/myhome/gracofile.dat')
-#'
 #' \dontrun{
 #'   read_graco('/myhome/gracofile.dat')
 #' }
 #'
 #' @seealso \code{\link{read_adipls}}, \code{\link{read_losc}}, and
 #'     \code{\link{read_gyre}}
-
+#'
+#' @export
 read_graco <- function(filename = NULL,
                        header = FALSE) {
   # Reading the data
+  data <- read_numeric_table(filename, c("l", "n", "w2", "sig", "p", "q",
+                                         "np", "ng"))
+
+  # Lines of the header look like "log Teff = 3.99"
   if (header) {
-    no_skip <- 7 # Number of lines to skip
-    header <- scan(filename, what = character(), nlines = 7, quiet = T)
-    data <-read.csv(
-      filename,
-      header = FALSE,
-      sep = "",
-      skip = no_skip,
-      stringsAsFactors = FALSE,
-      col.names = c("l", "n", "w2", "sig", "p", "q",
-                    "np", "ng")
-    )
-
-    attr(data,"model") <- header[3]
-    attr(data,"mass") <- as.numeric(header[6])
-    attr(data,"logteff") <- as.numeric(header[10])
-    attr(data,"logg") <- as.numeric(header[14])
-  }
-  else {
-    no_skip <- 1 # Number of lines to skip
-    data <-read.csv(
-      filename,
-      header = FALSE,
-      sep = "",
-      skip = no_skip,
-      stringsAsFactors = FALSE,
-      col.names = c("l", "n", "w2", "sig", "p", "q",
-                    "np", "ng")
-    )
-
+    lines <- readLines(filename, warn = FALSE)
+    lines <- lines[seq_len(first_data_line(lines, 8) - 1)]
+    value <- function(name) {
+      i <- grep(paste0("^\\s*", name, "\\s*="), lines)
+      if (length(i) == 0) return(NA_character_)
+      trimws(sub("^[^=]*=", "", lines[i[1]]))
+    }
+    attr(data, "model") <- value("Model")
+    attr(data, "mass") <- as.numeric(value("Mass"))
+    attr(data, "logteff") <- as.numeric(value("log Teff"))
+    attr(data, "logg") <- as.numeric(value("log g"))
   }
   data$amp <- 1 # This adds the amplitude variable to the dataframe
-  #return(data[, c("n", "l", "sig")])
   return(data)
 }

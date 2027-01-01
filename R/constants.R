@@ -12,8 +12,8 @@
 #'    \strong{smass} \tab solar mass in cgs \cr
 #'    \strong{sradius} \tab solar radius in cgs \cr
 #'    \strong{slum} \tab solar luminosity (in cgs) \cr
-#'    \strong{stefbol} .\tab Stefan-Bolzman constant (4*a*c/3) \cr
-#'    \strong{srho} \tab solar meand density (in cgs) \cr
+#'    \strong{stefbol} \tab Stefan-Bolzman constant (4*a*c/3) \cr
+#'    \strong{srho} \tab solar mean density (in cgs) \cr
 #'    \strong{sdynt} \tab solar dynamical time
 #'  }
 #' }

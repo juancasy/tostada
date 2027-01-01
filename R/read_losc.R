@@ -1,6 +1,6 @@
 #' read_losc
 #'
-#' \code{read_losc} reads GraCo oscillation files
+#' \code{read_losc} reads LOSC oscillation files
 #'
 #' This function takes one argument, the LOSC file (.txt) to be read with full
 #' path. It stores the result in an R dataframe.
@@ -11,30 +11,24 @@
 #' @return A column-named dataframe containing the following data
 #'         n: the mode radial node
 #'         l: the mode degree
-#'         sig: oscillation frequency in Hz
+#'         sig: oscillation frequency in the units of the file (microHz
+#'         in the sample file)
 #'
 #'
 #'
 #' @examples
-#' myfreqs <- read_losc('/myhome/loscfile.dat')
-#'
-#' \dontrun{
-#'   read_losc('/myhome/loscfile.dat')
-#' }
+#' sun <- read_losc(system.file("extdata", "losc_sun.txt", package = "tostada"))
+#' l_sep(sun, L = 0)
 #' @seealso \code{\link{read_adipls}}, \code{\link{read_graco}}, and
 #'     \code{\link{read_gyre}}
 
-
-
-
-
-
+#' @export
 read_losc <- function(filename = NULL,
                       header = FALSE) {
   # Reading the data
   if (header) {
     no_skip <- 0
-    data = read.csv(
+    data = utils::read.csv(
       filename,
       header = FALSE,
       sep = "",
@@ -45,7 +39,7 @@ read_losc <- function(filename = NULL,
   }
   else {
     no_skip <- 0
-    data = read.csv(
+    data = utils::read.csv(
       filename,
       header = FALSE,
       sep = "",

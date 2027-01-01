@@ -1,6 +1,6 @@
 #' nl_range
 #'
-#' \code{l_range} determines the common L range for all the
+#' \code{nl_range} determines the common L range for all the
 #'     oscillation spectrum as
 #'     nl_range = (n_min, n_max) & (L_min, L_max)
 #'
@@ -18,19 +18,11 @@
 #'
 #'
 #' @examples
-#' range <- nl_range(df_oscillations)
-#'
-#' \dontrun{
-#'   nl_range(df_oscillations)
-#' }
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' nl_range(model)
 #' @seealso \code{\link{n_range}}, \code{\link{l_range}}
-
-
+#' @export
 nl_range <- function(model.df, mono = F) {
-  ifelse(mono,
-         nr <- n_range(model.df, mono = T),
-         nr <- n_range(model.df)
-         )
-  lr <- l_range(model.df)
-  nlrange <- c(lr[1], lr[2], nr[1], nr[2])
+  c(l_range(model.df), n_range(model.df, mono = mono))
 }

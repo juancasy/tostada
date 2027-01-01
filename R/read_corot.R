@@ -14,8 +14,7 @@
 #'
 #' Details about the content of each file are given below. All the information
 #' has been extracted from the publication
-#' [CoRoT Legacy Book](https://www.edp-open.org/books/edp-open-books/320-the-
-#' corot-legacy-book)
+#' [CoRoT Legacy Book](https://www.edp-open.org/books/edp-open-books/320-the-corot-legacy-book)
 #'
 #'#### AN2_STAR (hdu=1)
 #'
@@ -75,7 +74,7 @@
 #' * STATUSFIL: (int) Flag of the status
 #' * TEXP: (int) Exposure Time; 32s or 512s
 #'
-#' @param filename String, scalar. Input CoRoT FITS  file (.FITS)
+#' @param corotfits String, scalar. Input CoRoT FITS  file (.FITS)
 #'
 #' @param hdu Numeric, scalar. Data block: 1 (default) or 2,3 (additional data)
 #'
@@ -90,36 +89,35 @@
 #'
 #'
 #' @examples
-#' myLC_exo <- readobs_corot('/myhome/EN2_STAR_CHR_corotid_tini-tfin.fits')
-#' myLC_sis <- readobs_corot('/myhome/AN2_STAR_corotid_tini-tfin.fits')
-#'
 #' \dontrun{
-#'   readobs_corot('/myhome/EN2_STAR_CHR_corotid_tini-tfin.fits')
-#'}
+#'   myLC_exo <- read_corot('/myhome/EN2_STAR_CHR_corotid_tini-tfin.fits')
+#'   myLC_sis <- read_corot('/myhome/AN2_STAR_corotid_tini-tfin.fits')
+#' }
 #'
 #' @export
 read_corot <- function(corotfits, hdu = 1)
 {
-  # Read the CoRoT FITS file using FITSio::readFITS and get column names
-  df_fits <- FITSio::readFITS(corotfits, hdu = hdu)
-  cnames <- df_fits$colNames
+  corot_table(FITSio::readFITS(corotfits, hdu = hdu))
+}
 
-  # Store (in df) only the data in dataframe and set column names from cnames
-  df <- df_fits %>%
-    .$col %>%
-    do.call(cbind, .) %>%
-    as.data.frame() %>%
-    mutate_at(c(2:length(cnames)), as.numeric) %>%
-    setNames(cnames)
-  # Include header data as attributes to dataframe
-  # For AN2 files (former seismic field) files header contains comments
-  # at the end of the description. We need to remove those comments before
-  # splitting the variables names and their description
-  reduced_header <- df_fits$header[!grepl("COMMENT", df_fits$header)]
-  att_names <- sapply(strsplit(reduced_header, "="), function(x) x[[1]])
-  att_descriptions <- sapply(strsplit(reduced_header, "="), function(x) x[[2]])
+# Dataframe with the columns of a FITS table, and its header as attributes
+corot_table <- function(df_fits) {
+  # The first column can be a date (text). The rest are numbers
+  columns <- lapply(seq_along(df_fits$col), function(i) {
+    x <- as.vector(df_fits$col[[i]])
+    if (i == 1) x else as.numeric(x)
+  })
+  df <- as.data.frame(columns, col.names = df_fits$colNames,
+                      stringsAsFactors = FALSE)
+  names(df) <- df_fits$colNames
 
-  for (i in 1:length(att_names)) {
+  # Cards of the header: NAME = value. Comments and lines without a value
+  # (HISTORY, END, blank) are left out
+  cards <- df_fits$header[!grepl("COMMENT", df_fits$header)]
+  cards <- cards[grepl("=", cards, fixed = TRUE)]
+  att_names <- trimws(sub("=.*$", "", cards))
+  att_descriptions <- sub("^[^=]*=", "", cards)
+  for (i in seq_along(att_names)) {
     attr(df, att_names[i]) <- att_descriptions[i]
   }
   # Return all the data and header info as attributes
