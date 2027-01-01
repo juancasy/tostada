@@ -35,10 +35,11 @@
 #'
 #' @param filename String, scalar. Input SigSpec oscillation file (.dat)
 #'
-#' @param type String. Type of file to be read: "pwspc", for
+#' @param type String. Type of file to be read: "pwspec", for
 #' `s000000.dat`,`resspec.dat`, and `s00000i.dat` files;  "residuals", for
-#' `residuals.dat` and `t00000i.dat` files; or "frequencies" (default), for
-#' `result.dat` and `r00000i.dat` files.
+#' `residuals.dat` and `t00000i.dat` files; "frequencies" (default), for
+#' `result.dat` and `r00000i.dat` files; or "mstracks", for `m00000i.dat` files.
+#' Lines before the data, if any, are skipped.
 #'
 #' @return A column-named dataframe containing the following data. Depending on
 #'         data type the dataframe will contain
@@ -74,8 +75,6 @@
 #'   * `phase`: (float) phase angle (rad)
 #'
 #' @examples
-#' myfreqs <- read_sigspec('/myhome/results.dat')
-#'
 #' \dontrun{
 #'   read_sigspec('/myhome/results.dat')
 #' }
@@ -84,33 +83,20 @@
 #'
 #' @export
 read_sigspec <- function(filename = NULL,
-                         type = c("pwspec",
+                         type = c("frequencies",
+                                  "pwspec",
                                   "residuals",
-                                  "frequencies",
-                                  "mstrack")
+                                  "mstracks")
                          ){
-  switch (type,
-          pwspec = {
-            data <- read.csv(file = filename, header = FALSE, sep = "", skip = 1,
-                             stringsAsFactors = FALSE,
-                             col.names = c("f", "sigf", "amp",
-                                           "phase","phasems", "C1", "C2"))
-          },
-          residuals = {
-            data <- read.csv(file = filename, header = FALSE, sep = "", skip = 1,
-                             stringsAsFactors = FALSE,
-                             col.names = c("time", "flux"))
-          },
-          frequencies = {
-            data <- read.csv(file = filename, header = FALSE, sep = "", skip = 1,
-                             stringsAsFactors = FALSE,
-                             col.names = c("f", "sigf", "amp", "phase",
-                                           "rms","pps","sigfcum"))
-          },
-          mstracks =
-            data <- read.csv(file = filename, header = FALSE, sep = "", skip = 1,
-                             stringsAsFactors = FALSE,
-                             col.names = c("f", "amp", "phase"))
-          )
-  return(data)
+  # "pwspc" and "mstrack": other spellings used in previous versions
+  if (identical(type, "pwspc")) type <- "pwspec"
+  type <- match.arg(type)
+  col.names <- switch(
+    type,
+    pwspec = c("f", "sigf", "amp", "phase", "phasems", "C1", "C2"),
+    residuals = c("time", "flux"),
+    frequencies = c("f", "sigf", "amp", "phase", "rms", "pps", "sigfcum"),
+    mstracks = c("f", "amp", "phase")
+  )
+  read_numeric_table(filename, col.names)
 }

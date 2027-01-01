@@ -7,12 +7,19 @@
 #' as
 #'          frequency (modulo) periodicity
 #'
-#' It also includes the option for collapse diagramme over the amplitudes,
-#' the amplitudes weighted by the frequencies (freq x amp), and (freq x amp)^2
-#' that is, the energy of the mode.
+#' It also includes the option to collapse the diagram, that is, to add up the
+#' chosen variable of all the points that fall in the same bin of the folded
+#' frequency.
+#'
+#' @details The collapsed diagram divides the interval from 0 to \code{per} in
+#' \code{nbins} equal bins centred at 0, per/nbins, 2 per/nbins... The folded
+#' frequency is circular, so the first bin also holds the points just below
+#' \code{per}. When \code{per} is not a multiple of the frequency step of the
+#' spectrum, the number of points per bin can differ by one cycle.
 #'
 #' @param df_ospec Dataframe. It must contain at least a column (after
-#' the name of sig) that contains the oscillation frequencies
+#' the name of sig) that contains the oscillation frequencies. The column amp
+#' (amplitudes) is set to 1 if it is missing.
 #'
 #' @param per Numeric. The value of the periodic pattern with which the
 #' frequencies will be sliced.
@@ -22,61 +29,82 @@
 #'
 #' @param collvar char. Used only when collapse option is true. Three choices
 #' for collapse variable: "a" (default) sums over amplitudes; "sa" sums over
-#' frequency x amplitude, and "sa2" sums over (frequency x amplitude)^2.
+#' frequency x amplitude, and "sa2" sums over (frequency x amplitude)^2, that
+#' is, the energy of the mode.
 #'
-#' @return Dataframe. The input data frame with an additional column with the
-#' frequencies scaled by per:
+#' @param norm Logic. Used only when collapse option is true. If TRUE, the
+#' collapsed variable is divided by its maximum (default no normalisation).
+#'
+#' @param nbins Integer. Used only when collapse option is true. Number of bins
+#' of the folded frequency. By default, one bin per frequency step, which needs
+#' an evenly sampled spectrum. Lists of frequencies need an explicit value.
+#'
+#' @return Dataframe with the columns
 #'         sig: (double float) oscillation frequency (frequency units)
+#'         amp: (double float) amplitude
 #'         ech: (double float) sig modulo per (frequency units)
 #'
+#' If collapse is true, one row per bin with the columns
+#'         sig: lowest frequency in the bin (NA if it is empty)
+#'         ech: centre of the bin (frequency units)
+#'         samp: sum of the collapsed variable
+#'
+#' @examples
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' radial <- model[model$l == 0, ]
+#' echelled(radial, per = l_sep(model, L = 0))
+#' echelled(radial, per = l_sep(model, L = 0), collapse = TRUE, nbins = 10)
 #'
 #' @seealso \code{\link{read_adipls}}, \code{\link{read_losc}},
 #'     \code{\link{read_graco}}, and \code{\link{read_gyre}}
 #'
-#'
+#' @export
 echelled <- function(df_ospec = NULL,
                      per = NULL,
                      collapse = F,
                      collvar = NULL,
-                     norm = NULL) {
+                     norm = NULL,
+                     nbins = NULL) {
 
   if (!any(names(df_ospec) == "sig")) stop("At least 'sig' data must be present")
+  if (!is.numeric(per) || length(per) != 1 || !is.finite(per) || per <= 0) {
+    stop("'per' must be a positive number")
+  }
   if (!any(names(df_ospec) == "amp")) df_ospec$amp <- 1
 
-  df_ech <- df_ospec %>%
-    mutate(ech = sig%%per) %>%  # compute the echelle and add to original df
-    dplyr::select(sig, amp, ech) # select only sig, amp and ech
+  df_ech <- df_ospec[, c("sig", "amp")]
+  df_ech$ech <- df_ech$sig %% per
+  if (!collapse) return(df_ech)
 
-  if (collapse) {
-    # First we need to find the total number of points and the index (pixel) at
-    # which the spectrum fold with the Dnu value
-    np <- length(df_ech$sig)  # Total number of points
-    #idx <- length(which(df_ech$sig == df_ech$ech)) # Index of last point of cycle
-    #idx <- which(abs(per - df_ech$ech) < 1)[1]
-    idx <- which(diff(df_ech$ech) < 0)[1]
+  collvar <- match.arg(collvar, c("a", "sa", "sa2"))
+  value <- switch(collvar,
+                  a = df_ech$amp,
+                  sa = df_ech$sig * df_ech$amp,
+                  sa2 = (df_ech$sig * df_ech$amp)^2)
 
-    # In order to sum up all the amplitudes for each pixel, we generate a factor
-    # per pixel with gl function
-    df_ech$ind <- gl(idx, 1, np)
-
-    # Using group_by each factor (pixel) is treated simultaneously to sum up
-    # all the amplitudes corresponding to this factor.
-    #
-
-    # CONTINUAR AQUÍ:
-    #ifelse(is.null(collvar),xamp <- d_ech$amp, xamp <- collvar)
-
-
-    df_ech <- df_ech %>%
-      mutate(ind = gl(idx, 1, np)) %>% # Indexation of cycles in the dataframe
-      group_by(ind) %>%                # grouping by index
-      mutate(samp = sum(amp))          # for each group sum all the amp
-
-    # Since we are only interested in the sum of amplitudes, we just select
-    # the first cycle from 1 to idx, which contains the ech and sum(amp),i.e.
-    # the collapsed ED.
-    df_ech <- df_ech[1:idx, c("sig", "ech","samp")]
+  if (is.null(nbins)) {
+    step <- diff(df_ech$sig)
+    even <- length(step) > 0 && !anyNA(step) && stats::median(step) > 0 &&
+      all(abs(step / stats::median(step) - 1) < 0.05)
+    if (!even) {
+      stop("The frequencies are not evenly spaced: give the number of bins in 'nbins'")
+    }
+    nbins <- max(1, round(per / mean(step)))
   }
-  return(df_ech)
-}
+  if (!is.numeric(nbins) || length(nbins) != 1 || nbins < 1) {
+    stop("'nbins' must be a positive integer")
+  }
+  nbins <- as.integer(nbins)
 
+  # Bin of each point: circular, so the last half bin belongs to the first one
+  bin <- factor(round(df_ech$ech / per * nbins) %% nbins,
+                levels = seq_len(nbins) - 1)
+  samp <- as.numeric(tapply(value, bin, sum))
+  samp[is.na(samp) & table(bin) == 0] <- 0
+  if (isTRUE(norm)) samp <- samp / max(samp)
+
+  data.frame(sig = as.numeric(tapply(df_ech$sig, bin, min)),
+             ech = (seq_len(nbins) - 1) * per / nbins,
+             samp = samp)
+}

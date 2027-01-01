@@ -17,27 +17,16 @@
 #'
 #'
 #' @examples
-#' n_min <- n_maxmin(df_oscillations)
-#'
-#' \dontrun{
-#'   n_maxmin(df_olscillations)
-#' }
-
-
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' n_maxmin(model)
+#' @export
 n_maxmin <- function(model.df, mono = F){
   L <- unique(model.df$l)
-  ifelse(mono,
-         nmin <- sapply(L, function(x){
-           nn <- model.df$n[which(model.df$l == x)]
-           ifelse(any(diff(nn)>1),
-                  min_n <- nn[max(which(diff(nn) > 1) + 1)],
-                  min_n <- min(nn))
-           return(min_n)
-         }),
-         nmin <- sapply(L, function(x)
-           min(model.df$n[which(model.df$l == x)]))
-         )
-
-  max_nmin <- max(nmin)
+  nmin <- sapply(L, function(x) {
+    nn <- sort(unique(model.df$n[which(model.df$l == x)]))
+    jumps <- which(diff(nn) > 1)
+    if (mono && length(jumps) > 0) nn[max(jumps) + 1] else nn[1]
+  })
+  max(nmin)
 }
-

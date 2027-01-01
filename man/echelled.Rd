@@ -9,12 +9,14 @@ echelled(
   per = NULL,
   collapse = F,
   collvar = NULL,
-  norm = NULL
+  norm = NULL,
+  nbins = NULL
 )
 }
 \arguments{
 \item{df_ospec}{Dataframe. It must contain at least a column (after
-the name of sig) that contains the oscillation frequencies}
+the name of sig) that contains the oscillation frequencies. The column amp
+(amplitudes) is set to 1 if it is missing.}
 
 \item{per}{Numeric. The value of the periodic pattern with which the
 frequencies will be sliced.}
@@ -24,13 +26,26 @@ using the selected collapsed variable (collvar, default amplitude)}
 
 \item{collvar}{char. Used only when collapse option is true. Three choices
 for collapse variable: "a" (default) sums over amplitudes; "sa" sums over
-frequency x amplitude, and "sa2" sums over (frequency x amplitude)^2.}
+frequency x amplitude, and "sa2" sums over (frequency x amplitude)^2, that
+is, the energy of the mode.}
+
+\item{norm}{Logic. Used only when collapse option is true. If TRUE, the
+collapsed variable is divided by its maximum (default no normalisation).}
+
+\item{nbins}{Integer. Used only when collapse option is true. Number of bins
+of the folded frequency. By default, one bin per frequency step, which needs
+an evenly sampled spectrum. Lists of frequencies need an explicit value.}
 }
 \value{
-Dataframe. The input data frame with an additional column with the
-frequencies scaled by per:
+Dataframe with the columns
 sig: (double float) oscillation frequency (frequency units)
+amp: (double float) amplitude
 ech: (double float) sig modulo per (frequency units)
+
+If collapse is true, one row per bin with the columns
+sig: lowest frequency in the bin (NA if it is empty)
+ech: centre of the bin (frequency units)
+samp: sum of the collapsed variable
 }
 \description{
 \code{echelled} computes echelle diagram from observed oscillation spectrum
@@ -41,9 +56,23 @@ frequencies and the periodicity with which the frequencies are to be scaled
 as
 frequency (modulo) periodicity
 
-It also includes the option for collapse diagramme over the amplitudes,
-the amplitudes weighted by the frequencies (freq x amp), and (freq x amp)^2
-that is, the energy of the mode.
+It also includes the option to collapse the diagram, that is, to add up the
+chosen variable of all the points that fall in the same bin of the folded
+frequency.
+
+The collapsed diagram divides the interval from 0 to \code{per} in
+\code{nbins} equal bins centred at 0, per/nbins, 2 per/nbins... The folded
+frequency is circular, so the first bin also holds the points just below
+\code{per}. When \code{per} is not a multiple of the frequency step of the
+spectrum, the number of points per bin can differ by one cycle.
+}
+\examples{
+model <- read_filou(system.file("extdata", "filou_rotating.frq",
+                                package = "tostada"))
+radial <- model[model$l == 0, ]
+echelled(radial, per = l_sep(model, L = 0))
+echelled(radial, per = l_sep(model, L = 0), collapse = TRUE, nbins = 10)
+
 }
 \seealso{
 \code{\link{read_adipls}}, \code{\link{read_losc}},

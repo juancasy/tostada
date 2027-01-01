@@ -15,15 +15,11 @@
 #'
 #'
 #' @examples
-#' range <- l_range(df_oscillations)
-#'
-#' \dontrun{
-#'   l_range(df_oscillations)
-#' }
+#' model <- read_filou(system.file("extdata", "filou_rotating.frq",
+#'                                 package = "tostada"))
+#' l_range(model)
 #' @seealso \code{\link{n_range}}
-
+#' @export
 l_range <- function(model.df) {
-  l_high <- max(model.df$l)
-  l_low <- min(model.df$l)
-  lrange <- c(l_low, l_high)
+  c(min(model.df$l), max(model.df$l))
 }

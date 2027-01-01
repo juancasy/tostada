@@ -7,7 +7,7 @@
 read_cestam(strFile)
 }
 \arguments{
-\item{file}{ASCII file with a stellar structure compliant with stellar
+\item{strFile}{ASCII file with a stellar structure compliant with stellar
 oscillations computation with extension .osc or .OSC.}
 }
 \value{
@@ -42,14 +42,14 @@ The input file can be local or web address (http).
 
 \tabular{ll}{
 \code{rmass} \tab  mass, cgs \cr
-\code{R} \tab  radius, cgs \cr
-\code{rphot} \tab  photometric radius, cgs \cr
-\code{rlum} \tab luminosity, cgs, log10  \cr
-\code{al} \tab convective alpha (dimensionless) \cr
+\code{R} \tab  radius of the outermost shell, cgs, natural logarithm \cr
+\code{rfotom} \tab  photometric radius, cgs \cr
+\code{rlum} \tab luminosity in solar units, log10  \cr
+\code{alpha} \tab convective alpha (dimensionless) \cr
 \code{age} \tab age, Myr \cr
 \code{rotini} \tab initial angular rotation (in rad/s) \cr
 \code{rlogg} \tab surface gravity, cgs, log10 \cr
-\code{teff} \tab effective temperature (temp(r=rphot)), K \cr
+\code{teff} \tab effective temperature (temp(r=rfotom)), K, log10 \cr
 \code{nshell} \tab number of shells of the model (radial)
 }
 }
@@ -58,31 +58,25 @@ The input file can be local or web address (http).
 
 
 \tabular{ll}{
-\code{r} \tab  radius profile, cgs, log \cr
-\code{q} \tab  mass profile, cgs, log \cr
+\code{r} \tab  radius profile, cgs, natural logarithm \cr
+\code{q} \tab  mass profile, cgs, natural logarithm \cr
 \code{temp} \tab temperature profile, K  \cr
-\code{p} \tab pressure profile, cgs \cr
-\code{rho} \tab density profile rho, cgs \cr
+\code{p} \tab pressure profile, cgs, natural logarithm \cr
+\code{rho} \tab density profile rho, cgs, natural logarithm \cr
 \code{gamma} \tab gamma1 parameter, cgs \cr
 \code{aast} \tab A constant (BV) \cr
 \code{rr} \tab radius normalized to total radius \cr
-\code{c1} \tab solar dynamical time \cr
+\code{c1} \tab (r/R)^3 / (m/M) (dimensionless) \cr
 \code{cs2} \tab sound speed squared, cgs \cr
-\code{vg} \tab solar dynamical time \cr
+\code{vg} \tab G m / (r cs2) (dimensionless) \cr
 \code{rot} \tab rotation profile, rad/s \cr
 
 }
 }
 
 \examples{
-mystruc <- read_cestam("/my/path/file.osc")
-
-mystruc_from_web <- read_cestam("http://my-path-to-file/myoscfile.osc")
-
 \dontrun{
   mystruc <- read_cestam("/my/path/file.osc")
+  mystruc_from_web <- read_cestam("http://my-path-to-file/myoscfile.osc")
 }
-}
-\seealso{
-\code{\link{read_gong}}
 }
